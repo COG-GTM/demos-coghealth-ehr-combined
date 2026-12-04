@@ -6,7 +6,7 @@ Monorepo for the CogHealth EHR demo: `demos-coghealth-ehr-api` (Spring Boot API)
 
 - Docker, running, with the Compose v2 plugin (`docker compose version` works)
 - Node.js 20.19+ or 22.12+ (required by Vite 7)
-- Maven and JDK 11 or newer (the API compiles for Java 11, so JDK 8 fails; `start.sh` uses JDK 11, and the manual steps below were checked with JDK 21)
+- Maven and JDK 11 to 21 (JDK 8 cannot build the Java 11 API, and JDK 25 fails to compile with the project's Lombok version; `start.sh` uses JDK 11, and the manual steps below were checked with JDK 21)
 - `lsof` (used by `start.sh` and `stop.sh` to find processes on ports)
 
 `start.sh` and `stop.sh` are written for macOS with Homebrew on Apple Silicon:
