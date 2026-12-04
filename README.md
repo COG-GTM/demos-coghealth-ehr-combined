@@ -44,7 +44,7 @@ To stop:
 
 From the repo root, in three steps:
 
-1. Start Postgres (host port 5433), Redis (6380) and RabbitMQ (5673):
+1. Start Postgres (host port 5433), Redis (6380) and RabbitMQ (5673, management UI 15673). These ports and 8080 (API) must be free:
 
    ```bash
    docker compose -f demos-coghealth-ehr-api/docker-compose.yml up -d postgres redis rabbitmq
@@ -53,7 +53,7 @@ From the repo root, in three steps:
    Wait until Postgres accepts connections before starting the API:
 
    ```bash
-   until docker exec coghealth-postgres pg_isready -U coghealth -d coghealth; do sleep 1; done
+   until docker exec coghealth-postgres pg_isready -h 127.0.0.1 -U coghealth -d coghealth; do sleep 1; done
    ```
 
 2. Start the API (Flyway creates the schema and demo data on first start). Run it in its own terminal:
