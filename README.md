@@ -4,9 +4,9 @@ Monorepo for the CogHealth EHR demo: `demos-coghealth-ehr-api` (Spring Boot API)
 
 ## Prerequisites
 
-- Docker, running
+- Docker, running, with the Compose v2 plugin (`docker compose version` works)
 - Node.js 20.19+ or 22.12+ (required by Vite 7)
-- Maven and a JDK (`start.sh` uses JDK 11)
+- Maven and JDK 11 or newer (the API compiles for Java 11, so JDK 8 fails; `start.sh` uses JDK 11, and the manual steps below were checked with JDK 21)
 - `lsof` (used by `start.sh` and `stop.sh` to find processes on ports)
 
 `start.sh` and `stop.sh` are written for macOS with Homebrew on Apple Silicon:
@@ -50,6 +50,12 @@ From the repo root, in three steps:
    docker compose -f demos-coghealth-ehr-api/docker-compose.yml up -d postgres redis rabbitmq
    ```
 
+   Wait until Postgres accepts connections before starting the API:
+
+   ```bash
+   until docker exec coghealth-postgres pg_isready -U coghealth -d coghealth; do sleep 1; done
+   ```
+
 2. Start the API (Flyway creates the schema and demo data on first start). Run it in its own terminal:
 
    ```bash
@@ -71,10 +77,12 @@ From the repo root, in three steps:
    npm run dev -- --host 0.0.0.0 --port 3000
    ```
 
-   Open http://localhost:3000/.
+   Open http://localhost:3000/. If port 3000 is already in use, Vite picks the next free port; open the URL it prints instead.
 
 To stop, press Ctrl+C in the API and frontend terminals, then run:
 
 ```bash
 docker compose -f demos-coghealth-ehr-api/docker-compose.yml down
 ```
+
+`down` stops and removes every service from that Compose file, including any started separately (for example by `demos-coghealth-ehr-api/start-infrastructure.sh`).
