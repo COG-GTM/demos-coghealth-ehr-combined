@@ -44,7 +44,7 @@ To stop:
 
 From the repo root, in three steps:
 
-1. Start Postgres (host port 5433), Redis (6380) and RabbitMQ (5673, management UI 15673). These ports and 8080 (API) must be free:
+1. Start Postgres (host port 5433), Redis (6380) and RabbitMQ (5673, management UI 15673). These ports and 8080 (API) must be free, and no `coghealth-*` containers from the `demos-coghealth-ehr-data` Compose file may exist (both files use the same container names; remove them with `docker compose -f demos-coghealth-ehr-data/docker-compose.yml down`):
 
    ```bash
    docker compose -f demos-coghealth-ehr-api/docker-compose.yml up -d postgres redis rabbitmq
