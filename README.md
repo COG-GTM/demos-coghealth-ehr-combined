@@ -67,7 +67,7 @@ From the repo root, in three steps:
    mvn -f demos-coghealth-ehr-api/pom.xml spring-boot:run
    ```
 
-   These are the same values `start.sh` sets. They override any `DB_URL`, `DB_USERNAME` or `DB_PASSWORD` already in your shell, which the API would otherwise use. Wait until http://localhost:8080/api/actuator/health returns `{"status":"UP"}`.
+   These are the same values `start.sh` sets. They override any `DB_URL`, `DB_USERNAME` or `DB_PASSWORD` already in your shell, which the API would otherwise use. Leave `SPRING_PROFILES_ACTIVE` unset: the `dev` profile ignores these values and connects to a shared Neon database (`NEON_DB_*`). Wait until http://localhost:8080/api/actuator/health returns `{"status":"UP"}`.
 
 3. Start the frontend in another terminal (install dependencies first if you haven't):
 
