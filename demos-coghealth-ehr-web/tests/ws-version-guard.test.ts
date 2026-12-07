@@ -16,7 +16,7 @@ const isPatched = (version: string): boolean => {
   for (let i = 0; i < 3; i++) {
     if (parts[i] !== fixed[i]) return parts[i] > fixed[i];
   }
-  return !version.includes('-');
+  return !version.split('+')[0].includes('-');
 };
 
 describe('ws lockfile guard (CVE-2026-140009)', () => {
@@ -34,6 +34,6 @@ describe('ws lockfile guard (CVE-2026-140009)', () => {
 
   test('version check rejects vulnerable releases', () => {
     expect(['8.19.0', '8.22.2', '7.5.13', '6.2.6', '5.2.7', '4.1.0', '8.23.0-rc.1'].some(isPatched)).toBe(false);
-    expect(['8.23.0', '8.23.1', '7.5.14', '6.2.7', '5.2.8', '9.0.0', '8.24.0-rc.1'].every(isPatched)).toBe(true);
+    expect(['8.23.0', '8.23.1', '7.5.14', '6.2.7', '5.2.8', '9.0.0', '8.24.0-rc.1', '8.23.0+build-1'].every(isPatched)).toBe(true);
   });
 });
