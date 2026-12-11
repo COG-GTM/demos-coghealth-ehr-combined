@@ -111,6 +111,18 @@ class SecurityConfigTest {
     }
 
     @Test
+    void tokenSignedWithWeakerAlgorithmIsRejected() throws Exception {
+        String downgraded = Jwts.builder()
+            .setSubject("provider")
+            .setExpiration(new Date(System.currentTimeMillis() + 60000))
+            .signWith(Keys.hmacShaKeyFor(TEST_JWT_SECRET.getBytes()), SignatureAlgorithm.HS256)
+            .compact();
+
+        mockMvc.perform(get("/v1/patients/1").header("Authorization", "Bearer " + downgraded))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void expiredTokenIsRejected() throws Exception {
         String expired = Jwts.builder()
             .setSubject("provider")

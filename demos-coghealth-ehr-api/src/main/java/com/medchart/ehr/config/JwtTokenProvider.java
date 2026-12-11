@@ -67,11 +67,14 @@ public class JwtTokenProvider {
     }
 
     private Claims getAllClaimsFromToken(String token) {
-        return Jwts.parserBuilder()
+        Jws<Claims> jws = Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseClaimsJws(token);
+        if (!SignatureAlgorithm.HS512.getValue().equals(jws.getHeader().getAlgorithm())) {
+            throw new UnsupportedJwtException("Unexpected JWT signing algorithm");
+        }
+        return jws.getBody();
     }
 
     public Boolean validateToken(String token, UserDetails userDetails) {
