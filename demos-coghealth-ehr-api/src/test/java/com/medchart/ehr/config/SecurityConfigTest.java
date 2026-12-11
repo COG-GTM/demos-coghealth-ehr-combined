@@ -147,6 +147,21 @@ class SecurityConfigTest {
     }
 
     @Test
+    void loginWithStaleTokenAndTrailingSlashIsPublic() throws Exception {
+        String expired = Jwts.builder()
+            .setSubject("provider")
+            .setExpiration(new Date(System.currentTimeMillis() - 60000))
+            .signWith(Keys.hmacShaKeyFor(TEST_JWT_SECRET.getBytes()), SignatureAlgorithm.HS512)
+            .compact();
+
+        mockMvc.perform(post("/api/auth/login/")
+                .header("Authorization", "Bearer " + expired)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"provider\",\"password\":\"" + PASSWORD + "\"}"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
     void expiredTokenIsRejected() throws Exception {
         String expired = Jwts.builder()
             .setSubject("provider")
