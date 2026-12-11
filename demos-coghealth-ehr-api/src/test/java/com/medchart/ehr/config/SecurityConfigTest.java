@@ -156,6 +156,9 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(signUp)
                 .header("Authorization", "Bearer " + tokenProvider.generateTokenFromUsername("provider")))
             .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/auth/register/").contentType(MediaType.APPLICATION_JSON).content(signUp)
+                .header("Authorization", "Bearer " + tokenProvider.generateTokenFromUsername("provider")))
+            .andExpect(status().isForbidden());
         verify(userRepository, never()).existsByUsername(anyString());
     }
 }

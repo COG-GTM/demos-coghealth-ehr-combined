@@ -54,9 +54,9 @@ public class SecurityConfig {
             .exceptionHandling().authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
             .and()
             .authorizeRequests()
-                .antMatchers(HttpMethod.POST, JwtAuthenticationFilter.LOGIN_PATH).permitAll()
+                .mvcMatchers(HttpMethod.POST, JwtAuthenticationFilter.LOGIN_PATH).permitAll()
                 .antMatchers(HttpMethod.GET, "/actuator/health", "/actuator/info").permitAll()
-                .antMatchers("/api/auth/register").hasRole("ADMIN")
+                .mvcMatchers("/api/auth/register").hasRole("ADMIN")
                 .anyRequest().authenticated()
             .and()
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
