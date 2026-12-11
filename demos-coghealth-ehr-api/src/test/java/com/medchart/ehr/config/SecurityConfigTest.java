@@ -79,6 +79,9 @@ class SecurityConfigTest {
     void setUp() {
         when(userDetailsService.loadUserByUsername("provider")).thenReturn(
             User.withUsername("provider").password(passwordEncoder.encode(PASSWORD)).roles("PROVIDER").build());
+        when(userDetailsService.loadUserByUsername("stale")).thenReturn(
+            User.withUsername("stale").password(passwordEncoder.encode(PASSWORD)).roles("PROVIDER")
+                .credentialsExpired(true).build());
         when(userDetailsService.loadUserByUsername("ghost")).thenThrow(new UsernameNotFoundException("ghost"));
         when(patientService.getPatientById(1L)).thenReturn(new PatientDTO());
         when(encounterExportService.exportEncountersForDateRange(any(), any())).thenReturn(new byte[0]);
@@ -133,6 +136,13 @@ class SecurityConfigTest {
             .compact();
 
         mockMvc.perform(get("/v1/patients/1").header("Authorization", "Bearer " + compressed))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void tokenForUserWithExpiredCredentialsIsRejected() throws Exception {
+        mockMvc.perform(get("/v1/patients/1")
+                .header("Authorization", "Bearer " + tokenProvider.generateTokenFromUsername("stale")))
             .andExpect(status().isUnauthorized());
     }
 

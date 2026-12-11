@@ -52,7 +52,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
             if (!tokenProvider.validateToken(jwt, userDetails) || !userDetails.isEnabled()
-                    || !userDetails.isAccountNonLocked() || !userDetails.isAccountNonExpired()) {
+                    || !userDetails.isAccountNonLocked() || !userDetails.isAccountNonExpired()
+                    || !userDetails.isCredentialsNonExpired()) {
                 throw new IllegalArgumentException("Token rejected");
             }
 
