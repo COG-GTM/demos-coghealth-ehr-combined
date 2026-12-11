@@ -8,6 +8,7 @@ import com.medchart.ehr.legacy.EncounterExportService;
 import com.medchart.ehr.legacy.ReportGenerator;
 import com.medchart.ehr.repository.UserRepository;
 import com.medchart.ehr.service.PatientService;
+import io.jsonwebtoken.CompressionCodecs;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -119,6 +120,19 @@ class SecurityConfigTest {
             .compact();
 
         mockMvc.perform(get("/v1/patients/1").header("Authorization", "Bearer " + downgraded))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void compressedTokenIsRejected() throws Exception {
+        String compressed = Jwts.builder()
+            .setSubject("provider")
+            .setExpiration(new Date(System.currentTimeMillis() + 60000))
+            .compressWith(CompressionCodecs.DEFLATE)
+            .signWith(Keys.hmacShaKeyFor(TEST_JWT_SECRET.getBytes()), SignatureAlgorithm.HS512)
+            .compact();
+
+        mockMvc.perform(get("/v1/patients/1").header("Authorization", "Bearer " + compressed))
             .andExpect(status().isUnauthorized());
     }
 

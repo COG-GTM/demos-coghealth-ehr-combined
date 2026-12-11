@@ -69,6 +69,12 @@ public class JwtTokenProvider {
     private Claims getAllClaimsFromToken(String token) {
         Jws<Claims> jws = Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
+                .setCompressionCodecResolver(header -> {
+                    if (header.getCompressionAlgorithm() != null) {
+                        throw new CompressionException("Compressed JWTs are not accepted");
+                    }
+                    return null;
+                })
                 .build()
                 .parseClaimsJws(token);
         if (!SignatureAlgorithm.HS512.getValue().equals(jws.getHeader().getAlgorithm())) {
