@@ -26,6 +26,19 @@ jobs:
         if: env.SONAR_TOKEN == ''
         run: echo "SONAR_TOKEN secret is not configured; skipping SonarQube scan until org secrets are added."
 
+      - name: Setup Node.js
+        if: env.SONAR_TOKEN != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: demos-coghealth-ehr-web/package-lock.json
+
+      - name: Generate web LCOV coverage
+        if: env.SONAR_TOKEN != ''
+        working-directory: demos-coghealth-ehr-web
+        run: npm ci && npm run test:coverage
+
       - name: SonarQube Scan
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@v5
