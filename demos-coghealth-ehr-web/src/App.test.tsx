@@ -54,6 +54,7 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/patients/1')
     expect(search).toHaveValue('')
     expect(await screen.findByText('Type 2 Diabetes Mellitus')).toBeInTheDocument()
+    expect(patientService.getById).toHaveBeenCalledWith(1)
   })
 
   it('asks for confirmation before logging out and can be cancelled', async () => {
