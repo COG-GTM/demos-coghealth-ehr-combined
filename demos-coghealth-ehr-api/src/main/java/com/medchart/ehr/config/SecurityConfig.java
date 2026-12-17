@@ -64,20 +64,22 @@ public class SecurityConfig {
                 throw new BadJwtException("OIDC_ISSUER and OIDC_CLIENT_ID must be configured");
             };
         }
-        OAuth2TokenValidator<Jwt> issuedForClient = jwt ->
-            (jwt.getAudience() != null && jwt.getAudience().contains(oidcClientId))
-                    || oidcClientId.equals(jwt.getClaimAsString("azp"))
-                ? OAuth2TokenValidatorResult.success()
-                : OAuth2TokenValidatorResult.failure(
-                    new OAuth2Error("invalid_token", "Token was not issued for the configured OIDC client", null));
         return new SupplierJwtDecoder(() -> {
             NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(oidcIssuer);
             decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(oidcIssuer),
-                issuedForClient
+                issuedFor(oidcClientId)
             ));
             return decoder;
         });
+    }
+
+    static OAuth2TokenValidator<Jwt> issuedFor(String clientId) {
+        return jwt -> (jwt.getAudience() != null && jwt.getAudience().contains(clientId))
+                || clientId.equals(jwt.getClaimAsString("azp"))
+            ? OAuth2TokenValidatorResult.success()
+            : OAuth2TokenValidatorResult.failure(
+                new OAuth2Error("invalid_token", "Token was not issued for the configured OIDC client", null));
     }
 
     @Bean
