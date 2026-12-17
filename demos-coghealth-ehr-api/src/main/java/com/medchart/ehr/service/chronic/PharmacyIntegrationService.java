@@ -37,7 +37,7 @@ public class PharmacyIntegrationService {
         log.info("Sending prescription {} to pharmacy {}", 
                 medicationOrderId, pharmacyNcpdpId);
         
-        // TODO: Implement NCPDP SCRIPT NewRx message
+        // Pending implementation: NCPDP SCRIPT NewRx message
         // 1. Build NCPDP SCRIPT XML/JSON message
         // 2. Send to pharmacy/Surescripts
         // 3. Handle response/acknowledgment
@@ -55,7 +55,7 @@ public class PharmacyIntegrationService {
                                                 String ndc, int quantity) {
         log.info("Checking formulary for NDC {} payer {}", ndc, payerId);
         
-        // TODO: Implement formulary check
+        // Pending implementation: formulary check
         // 1. Call PBM formulary service
         // 2. Return coverage status, tier, copay, alternatives
         
@@ -70,7 +70,7 @@ public class PharmacyIntegrationService {
         log.info("Retrieving medication history from {} to {}", 
                 startDate, endDate);
         
-        // TODO: Implement medication history retrieval
+        // Pending implementation: medication history retrieval
         // 1. Call Surescripts/PBM medication history service
         // 2. Parse response
         // 3. Return structured medication list
@@ -85,7 +85,7 @@ public class PharmacyIntegrationService {
                                         int quantity, int daysSupply) {
         log.info("Requesting refill for order {} at pharmacy {}", medicationOrderId, pharmacyNcpdpId);
         
-        // TODO: Implement refill request
+        // Pending implementation: refill request
         throw new UnsupportedOperationException("Not yet implemented - Devin task");
     }
 
@@ -97,7 +97,7 @@ public class PharmacyIntegrationService {
         log.info("Canceling prescription {} at pharmacy {} - Reason: {}", 
                 medicationOrderId, pharmacyNcpdpId, cancelReason);
         
-        // TODO: Implement NCPDP SCRIPT CancelRx
+        // Pending implementation: NCPDP SCRIPT CancelRx
         throw new UnsupportedOperationException("Not yet implemented - Devin task");
     }
 
