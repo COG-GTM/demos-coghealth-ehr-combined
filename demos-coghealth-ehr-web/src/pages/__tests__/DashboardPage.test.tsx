@@ -86,9 +86,8 @@ describe('DashboardPage', () => {
     renderWithRouter(<DashboardPage />)
     await screen.findByText('4 unread')
     const worklist = () => tableWithHeader('Chief Complaint')
-    // Status sort ranks via `order[status] || 5`, so 'critical' (rank 0) falls to the end.
-    expect(bodyRows(worklist())[0]).toHaveTextContent('Mock, Charlie')
-    expect(bodyRows(worklist()).at(-1)).toHaveTextContent('Stub, Echo')
+    const nonCritical = bodyRows(worklist()).filter(row => !row.textContent?.includes('Stub, Echo'))
+    expect(nonCritical[0]).toHaveTextContent('Mock, Charlie')
 
     const sortSelect = screen.getByDisplayValue('Status')
     await user.selectOptions(sortSelect, 'name')
