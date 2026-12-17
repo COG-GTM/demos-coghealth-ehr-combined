@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -36,6 +37,7 @@ class SecurityConfigTest {
     @Test
     void currentUserRequiresBearerToken() throws Exception {
         mockMvc.perform(get("/auth/me")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/auth/me/")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -46,6 +48,7 @@ class SecurityConfigTest {
 
     @Test
     void legacyPasswordLoginIsGone() throws Exception {
-        mockMvc.perform(get("/auth/login").with(jwt())).andExpect(status().isNotFound());
+        mockMvc.perform(post("/auth/login").with(jwt())).andExpect(status().isNotFound());
+        mockMvc.perform(post("/auth/register").with(jwt())).andExpect(status().isNotFound());
     }
 }
