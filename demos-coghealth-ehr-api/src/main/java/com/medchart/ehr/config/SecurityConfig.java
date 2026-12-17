@@ -7,9 +7,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.BadJwtException;
-import org.springframework.security.oauth2.jwt.JwtClaimNames;
-import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoders;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -42,7 +44,7 @@ public class SecurityConfig {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
             .authorizeRequests()
-                .antMatchers("/auth/me").authenticated()
+                .mvcMatchers("/auth/me").authenticated()
                 .antMatchers("/**").permitAll()
             .and()
             .oauth2ResourceServer().jwt();
@@ -52,7 +54,8 @@ public class SecurityConfig {
 
     /**
      * Validates bearer tokens against the OIDC provider's JWKS (discovered from OIDC_ISSUER),
-     * enforcing signature, expiry, issuer and audience (OIDC_CLIENT_ID).
+     * enforcing signature, expiry, issuer and that the token was issued for OIDC_CLIENT_ID
+     * (in `aud`, or in `azp` as Keycloak does for access tokens).
      */
     @Bean
     public JwtDecoder jwtDecoder() {
@@ -61,11 +64,17 @@ public class SecurityConfig {
                 throw new BadJwtException("OIDC_ISSUER and OIDC_CLIENT_ID must be configured");
             };
         }
+        OAuth2TokenValidator<Jwt> issuedForClient = jwt ->
+            (jwt.getAudience() != null && jwt.getAudience().contains(oidcClientId))
+                    || oidcClientId.equals(jwt.getClaimAsString("azp"))
+                ? OAuth2TokenValidatorResult.success()
+                : OAuth2TokenValidatorResult.failure(
+                    new OAuth2Error("invalid_token", "Token was not issued for the configured OIDC client", null));
         return new SupplierJwtDecoder(() -> {
             NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(oidcIssuer);
             decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(oidcIssuer),
-                new JwtClaimValidator<List<String>>(JwtClaimNames.AUD, aud -> aud != null && aud.contains(oidcClientId))
+                issuedForClient
             ));
             return decoder;
         });
