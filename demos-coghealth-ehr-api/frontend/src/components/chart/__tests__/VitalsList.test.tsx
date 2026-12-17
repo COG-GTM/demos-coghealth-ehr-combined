@@ -1,8 +1,15 @@
+import { cloneElement, type ReactElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { VitalsList } from '../VitalsList'
 import type { Vital } from '../../../types'
+
+vi.mock('recharts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('recharts')>()),
+  ResponsiveContainer: ({ children }: { children: ReactElement<{ width?: number; height?: number }> }) =>
+    cloneElement(children, { width: 600, height: 240 }),
+}))
 
 const vitals: Vital[] = [
   {
@@ -46,13 +53,17 @@ describe('VitalsList', () => {
     expect(within(rows[1]).getAllByText('--')).toHaveLength(1)
   })
 
-  it('switches the trend chart vital', async () => {
+  it('switches the trend chart between blood pressure and a single vital', async () => {
     const user = userEvent.setup()
-    render(<VitalsList vitals={vitals} />)
+    const { container } = render(<VitalsList vitals={vitals} />)
     const select = screen.getByRole('combobox')
     expect(select).toHaveValue('bloodPressure')
+    expect(container.querySelectorAll('.recharts-line')).toHaveLength(2)
+    expect(container.querySelector('.recharts-line-curve[stroke="#ef4444"]')).toBeInTheDocument()
+
     await user.selectOptions(select, 'heartRate')
-    expect(select).toHaveValue('heartRate')
+    expect(container.querySelectorAll('.recharts-line')).toHaveLength(1)
+    expect(container.querySelector('.recharts-line-curve[stroke="#ef4444"]')).not.toBeInTheDocument()
   })
 
   it('shows an empty state and opens the record modal when no vitals exist', async () => {
