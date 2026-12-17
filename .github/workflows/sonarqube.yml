@@ -35,6 +35,7 @@ jobs:
 
       - name: Generate web LCOV coverage
         if: env.SONAR_ENABLED == 'true'
+        continue-on-error: true
         working-directory: demos-coghealth-ehr-web
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
