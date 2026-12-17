@@ -15,18 +15,34 @@ jobs:
     name: SonarQube Scan
     runs-on: ubuntu-latest
     env:
-      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
+      SONAR_ENABLED: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Skip SonarQube scan when SONAR_TOKEN is unset
-        if: env.HAS_SONAR_TOKEN != 'true'
+        if: env.SONAR_ENABLED != 'true'
         run: echo "SONAR_TOKEN secret is not configured; skipping SonarQube scan until org secrets are added."
 
+      - name: Setup Node.js
+        if: env.SONAR_ENABLED == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: demos-coghealth-ehr-web/package-lock.json
+
+      - name: Generate web LCOV coverage
+        if: env.SONAR_ENABLED == 'true'
+        continue-on-error: true
+        working-directory: demos-coghealth-ehr-web
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: npm ci && npm run test:coverage
+
       - name: SonarQube Scan
-        if: env.HAS_SONAR_TOKEN == 'true'
+        if: env.SONAR_ENABLED == 'true'
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
