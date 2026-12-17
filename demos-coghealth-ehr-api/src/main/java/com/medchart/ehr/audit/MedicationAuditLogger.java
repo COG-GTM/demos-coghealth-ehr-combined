@@ -55,11 +55,11 @@ public class MedicationAuditLogger {
         auditEventRepository.save(event);
         
         if (isControlled) {
-            log.warn("CONTROLLED SUBSTANCE: User {} prescribed {} ({}) to patient {}", 
-                    userId, medicationName, drugSchedule, patientMrn);
+            log.warn("CONTROLLED SUBSTANCE: User {} prescribed {} ({}) to patient id={}", 
+                    userId, medicationName, drugSchedule, patientId);
         } else {
-            log.info("PRESCRIPTION: User {} prescribed {} to patient {}", 
-                    userId, medicationName, patientMrn);
+            log.info("PRESCRIPTION: User {} prescribed {} to patient id={}", 
+                    userId, medicationName, patientId);
         }
     }
 
@@ -89,7 +89,7 @@ public class MedicationAuditLogger {
         
         auditEventRepository.save(event);
         
-        log.info("PRESCRIPTION MODIFIED: {}", description);
+        log.info("PRESCRIPTION MODIFIED: orderId={} patientId={} changeType={}", medicationOrderId, patientId, changeType);
     }
 
     /**
@@ -118,7 +118,7 @@ public class MedicationAuditLogger {
         
         auditEventRepository.save(event);
         
-        log.info("PRESCRIPTION CANCELLED: {}", description);
+        log.info("PRESCRIPTION CANCELLED: orderId={} patientId={}", medicationOrderId, patientId);
     }
 
     /**
@@ -147,7 +147,8 @@ public class MedicationAuditLogger {
         
         auditEventRepository.save(event);
         
-        log.info("EPRESCRIBE: {}", description);
+        log.info("EPRESCRIBE: type={} orderId={} patientId={} pharmacy={} status={}",
+                transactionType, medicationOrderId, patientId, pharmacyNcpdpId, status);
     }
 
     /**
@@ -172,7 +173,7 @@ public class MedicationAuditLogger {
         
         auditEventRepository.save(event);
         
-        log.info("PDMP CHECK: {}", description);
+        log.info("PDMP CHECK: patientId={} state={}", patientId, state);
     }
 
     /**
@@ -199,6 +200,6 @@ public class MedicationAuditLogger {
         
         auditEventRepository.save(event);
         
-        log.info("MEDICATION HISTORY: {}", description);
+        log.info("MEDICATION HISTORY: patientId={} source={} records={}", patientId, source, recordCount);
     }
 }

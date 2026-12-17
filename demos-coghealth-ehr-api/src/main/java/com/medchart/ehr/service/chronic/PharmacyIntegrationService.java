@@ -34,8 +34,8 @@ public class PharmacyIntegrationService {
      */
     public PrescriptionResponse sendPrescription(Long medicationOrderId, String patientMrn,
                                                   String pharmacyNcpdpId, PrescriptionData prescription) {
-        log.info("Sending prescription {} to pharmacy {} for patient {}", 
-                medicationOrderId, pharmacyNcpdpId, patientMrn);
+        log.info("Sending prescription {} to pharmacy {}", 
+                medicationOrderId, pharmacyNcpdpId);
         
         // TODO: Implement NCPDP SCRIPT NewRx message
         // 1. Build NCPDP SCRIPT XML/JSON message
@@ -53,7 +53,7 @@ public class PharmacyIntegrationService {
      */
     public FormularyCheckResult checkFormulary(String patientMrn, String payerId,
                                                 String ndc, int quantity) {
-        log.info("Checking formulary for NDC {} patient {} payer {}", ndc, patientMrn, payerId);
+        log.info("Checking formulary for NDC {} payer {}", ndc, payerId);
         
         // TODO: Implement formulary check
         // 1. Call PBM formulary service
@@ -67,8 +67,8 @@ public class PharmacyIntegrationService {
      */
     public MedicationHistoryResponse getMedicationHistory(String patientMrn, 
                                                            LocalDate startDate, LocalDate endDate) {
-        log.info("Retrieving medication history for patient {} from {} to {}", 
-                patientMrn, startDate, endDate);
+        log.info("Retrieving medication history from {} to {}", 
+                startDate, endDate);
         
         // TODO: Implement medication history retrieval
         // 1. Call Surescripts/PBM medication history service

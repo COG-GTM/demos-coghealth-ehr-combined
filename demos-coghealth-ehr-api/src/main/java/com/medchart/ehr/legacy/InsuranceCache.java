@@ -29,14 +29,14 @@ public class InsuranceCache {
         cached.cachedAt = LocalDateTime.now();
         
         eligibilityCache.put(cacheKey, cached);
-        log.debug("Cached eligibility for patient {} with payer {}", patientMrn, payerId);
+        log.debug("Cached eligibility for payer {}", payerId);
     }
 
     public CachedEligibility getEligibility(String patientMrn, String payerId) {
         String cacheKey = patientMrn + "_" + payerId;
         CachedEligibility cached = eligibilityCache.get(cacheKey);
         if (cached != null) {
-            log.debug("Cache hit for patient {} with payer {}", patientMrn, payerId);
+            log.debug("Cache hit for payer {}", payerId);
         }
         return cached;
     }
