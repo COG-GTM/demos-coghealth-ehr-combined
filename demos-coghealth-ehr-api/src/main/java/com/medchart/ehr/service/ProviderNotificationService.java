@@ -42,7 +42,7 @@ public class ProviderNotificationService {
             String message,
             Map<String, Object> metadata) {
         
-        log.info("Sending {} notification to provider {}: {}", type, providerId, subject);
+        log.info("Sending {} notification to provider {}", type, providerId);
         
         NotificationResult result = new NotificationResult();
         result.setProviderId(providerId);
@@ -92,7 +92,7 @@ public class ProviderNotificationService {
             String alertMessage,
             String severity) {
         
-        log.warn("CRITICAL ALERT for patient {}: {} - {}", patientMrn, alertType, alertMessage);
+        log.warn("CRITICAL ALERT for patient id={}: type={} severity={}", patientId, alertType, severity);
         
         // Step 1: Send immediate notification
         // Step 2: If not acknowledged in 15 minutes, escalate to supervisor
@@ -122,17 +122,17 @@ public class ProviderNotificationService {
 
     private void sendEmail(String email, String subject, String message) {
         // Mock email sending
-        log.debug("Sending email to {}: {}", email, subject);
+        log.debug("Sending email notification");
     }
 
     private void sendSms(String phone, String message) {
         // Mock SMS sending
-        log.debug("Sending SMS to {}: {}", phone, message.substring(0, Math.min(50, message.length())));
+        log.debug("Sending SMS notification");
     }
 
     private void createInAppNotification(Long providerId, String subject, String message, Map<String, Object> metadata) {
         // Mock in-app notification
-        log.debug("Creating in-app notification for provider {}: {}", providerId, subject);
+        log.debug("Creating in-app notification for provider {}", providerId);
     }
 
     public enum NotificationType {

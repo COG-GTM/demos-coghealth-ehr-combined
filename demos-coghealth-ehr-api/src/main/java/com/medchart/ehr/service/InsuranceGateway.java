@@ -27,7 +27,7 @@ public class InsuranceGateway {
      * PATTERN: External API call with retry logic
      */
     public AppointmentService.EligibilityResult verifyEligibility(String patientMrn, String payerId) {
-        log.info("Calling insurance gateway for patient {} with payer {}", patientMrn, payerId);
+        log.info("Calling insurance gateway for payer {}", payerId);
         
         // Simulate external API call
         // In production, this would call X12 270/271 eligibility service
