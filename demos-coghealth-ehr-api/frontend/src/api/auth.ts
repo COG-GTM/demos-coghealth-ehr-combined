@@ -12,7 +12,7 @@ export const userManager =
         redirect_uri: `${window.location.origin}/`,
         post_logout_redirect_uri: `${window.location.origin}/`,
         response_type: 'code',
-        scope: 'openid profile email',
+        scope: import.meta.env.VITE_OIDC_SCOPE || 'openid',
         userStore: new WebStorageStateStore({ store: window.sessionStorage }),
       })
     : null;
