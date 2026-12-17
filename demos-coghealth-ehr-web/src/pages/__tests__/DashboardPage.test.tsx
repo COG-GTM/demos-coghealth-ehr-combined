@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import DashboardPage from '../DashboardPage'
 import { renderWithRouter } from '../../test/renderWithRouter'
@@ -130,6 +130,7 @@ describe('DashboardPage', () => {
     vi.mocked(patientService.search).mockRejectedValueOnce(new Error('offline'))
     renderWithRouter(<DashboardPage />)
     expect(await screen.findByText('0 unread')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Loading dashboard...')).not.toBeInTheDocument())
     expect(screen.queryByText(/CRITICAL ALERTS/)).not.toBeInTheDocument()
     expect(screen.getByText('0 patients')).toBeInTheDocument()
   })
